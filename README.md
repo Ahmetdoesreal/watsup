@@ -11,9 +11,10 @@ ungoogled-chromium'u `--app=https://web.whatsapp.com` modunda çalıştıran haf
 
 ## Derleme
 ```bat
-build.bat
+build.bat           :: Varsayılan x64 derleme -> bin\watsup.exe
+build.bat x86       :: 32-bit x86 derleme -> bin\x86\watsup.exe
+build.bat release   :: x86 + x64 exe ve zip paketleri -> dist\
 ```
-Çıktı `bin\watsup.exe` dosyasıdır.
 
 ## İsteğe bağlı ayarlar (`watsup.ini`)
 `watsup.exe` ile aynı klasörde `watsup.ini` oluşturulabilir:

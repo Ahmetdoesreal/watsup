@@ -1,4 +1,5 @@
 bin/
+dist/
 *.user
 *.suo
 *.log

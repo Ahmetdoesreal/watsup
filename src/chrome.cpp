@@ -4,6 +4,7 @@
 #include <shlobj.h>
 #include <propkey.h>
 #include <propvarutil.h>
+#include <cstdint>
 #include <vector>
 #include <cstring>
 
@@ -356,7 +357,7 @@ bool LaunchChrome(bool hidden) {
     HANDLE parentWrite = INVALID_HANDLE_VALUE;
     HANDLE parentRead = INVALID_HANDLE_VALUE;
 
-    BYTE reservedBuf[sizeof(int) + 5 + 5 * sizeof(HANDLE)] = {};
+    std::vector<BYTE> reservedBuf;
 
     if (g_app.cdpEnabled) {
         SECURITY_ATTRIBUTES sa = {};
@@ -385,18 +386,19 @@ bool LaunchChrome(bool hidden) {
             childIn3,
             childOut4
         };
-        memcpy(reservedBuf, &count, sizeof(int));
-        memcpy(reservedBuf + sizeof(int), flags, 5);
-        memcpy(reservedBuf + sizeof(int) + 5, handles, 5 * sizeof(HANDLE));
+        reservedBuf.resize(sizeof(int) + 5 + sizeof(handles));
+        memcpy(reservedBuf.data(), &count, sizeof(int));
+        memcpy(reservedBuf.data() + sizeof(int), flags, 5);
+        memcpy(reservedBuf.data() + sizeof(int) + 5, handles, sizeof(handles));
     }
 
     STARTUPINFOW si = {};
     si.cb = sizeof(si);
     si.dwFlags = STARTF_USESHOWWINDOW;
     si.wShowWindow = hidden ? SW_SHOWMINNOACTIVE : SW_SHOWNORMAL;
-    if (g_app.cdpEnabled) {
-        si.cbReserved2 = sizeof(reservedBuf);
-        si.lpReserved2 = reservedBuf;
+    if (g_app.cdpEnabled && !reservedBuf.empty()) {
+        si.cbReserved2 = static_cast<WORD>(reservedBuf.size());
+        si.lpReserved2 = reservedBuf.data();
     }
 
     PROCESS_INFORMATION pi = {};
